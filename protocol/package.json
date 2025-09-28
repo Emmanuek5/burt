@@ -1,0 +1,52 @@
+{
+  "name": "burt-protocol",
+  "version": "0.1.0",
+  "description": "A custom protocol implementation using WebSockets for burt:// and burts:// schemes",
+  "module": "index.ts",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./client": {
+      "import": "./dist/client/index.js",
+      "types": "./dist/client/index.d.ts"
+    },
+    "./server": {
+      "import": "./dist/server/index.js",
+      "types": "./dist/server/index.d.ts"
+    }
+  },
+  "scripts": {
+    "dev": "bun --hot index.ts",
+    "build": "bun build src/index.ts --outdir dist --target node --format esm --splitting",
+    "test": "bun test",
+    "example:client": "bun examples/client.ts",
+    "example:server": "bun examples/server.ts",
+    "example:secure": "bun examples/secure-server.ts"
+  },
+  "keywords": [
+    "protocol",
+    "websocket",
+    "burt",
+    "communication",
+    "real-time"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.16.0",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/ws": "^8.5.10",
+    "@types/uuid": "^9.0.7"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
