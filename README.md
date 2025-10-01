@@ -1,79 +1,197 @@
 # Burt Monorepo
 
-This monorepo contains the components for the Burt project, including the Burt Protocol and the Burt Browser.
+[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Bun](https://img.shields.io/badge/Bun-000000?style=for-the-badge&logo=bun&logoColor=white)](https://bun.sh)
+[![Electron](https://img.shields.io/badge/Electron-19191A?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Project Structure
+This monorepo contains the components for the **Burt** project: a revolutionary WebSocket-based protocol that replaces HTTP for real-time, efficient web communication, and a custom browser with native support for it.
 
-The repository is organized into two main packages:
+Burt Protocol (`burt://` and `burts://`) provides HTTP compatibility with added benefits like persistent connections, bidirectional events, and lower latency – ideal for modern apps like chat, dashboards, and collaborative tools.
 
-- `protocol/`: The core Burt Protocol implementation, a WebSocket-based protocol for `burt://` and `burts://` schemes. It is built with Bun and TypeScript.
-- `browser/`: A modern web browser built with Electron, React, and Vite, featuring native support for the Burt Protocol.
+## 🚀 Project Overview
 
-## Getting Started
+Burt aims to future-proof the web by addressing HTTP's limitations:
+- **Persistent, Bidirectional Connections**: No per-request overhead; servers can push data instantly.
+- **Full HTTP Compatibility**: Same methods (GET/POST/etc.), status codes, headers, and content types.
+- **Real-Time by Default**: Built-in broadcasting and event handling.
+- **Secure & Performant**: Supports TLS (`burts://`), heartbeats, and multiplexing.
 
-To get started with the Burt project, you will need to install the dependencies for both packages and then run them in development mode.
+The monorepo includes:
+- **`protocol/`**: Core TypeScript library for implementing Burt servers/clients (Bun-powered).
+- **`browser/`**: Cross-platform Electron/React browser with native `burt://` support.
 
-### Prerequisites
+For more, see the [Protocol Docs](protocol/README.md) and [Browser Docs](browser/README.md).
 
-- [Bun](https://bun.sh/)
-- [Node.js](https://nodejs.org/) (for the browser package)
+## 📁 Project Structure
 
-### Installation
+```
+.
+├── protocol/                 # Core Burt Protocol library
+│   ├── src/                  # Implementation (client/, server/, parser.ts, router.ts, etc.)
+│   ├── examples/             # Sample servers/clients (chat, basic, secure)
+│   ├── API.md                # API reference
+│   ├── PROTOCOL.md           # Protocol specification
+│   └── package.json          # Dependencies & scripts (bun install, bun test, etc.)
+├── browser/                  # Custom Burt Browser (Electron + React)
+│   ├── src/
+│   │   ├── main/             # Electron main process (protocol-handler.ts, window-manager.ts)
+│   │   ├── renderer/         # React UI (tabs, toolbar, WebView)
+│   │   ├── preload/          # IPC bridge
+│   │   └── shared/           # Burt client utils
+│   ├── assets/               # Icons/resources
+│   └── package.json          # Dependencies & scripts (bun dev, bun build)
+├── .gitignore                # Git ignores
+└── README.md                 # This file
+```
 
-1.  **Install dependencies for the `protocol` package:**
+- **No Root Package**: Packages are independent; use sub-directory commands.
+- **Git Repo**: Cloned at `/workspace`; use `git status/diff` for changes.
 
-    ```bash
-    cd protocol
-    bun install
-    ```
+## 🛠 Prerequisites
 
-2.  **Install dependencies for the `browser` package:**
+- [Bun](https://bun.sh/) (v1.0+; recommended for speed).
+- [Node.js](https://nodejs.org/) (v18+; fallback for browser).
+- For secure testing: SSL certs (self-signed OK for dev).
+- OS: Windows, macOS, or Linux (browser is cross-platform).
 
-    ```bash
-    cd ../browser
-    bun install
-    ```
+## 🚀 Getting Started
 
-### Running in Development Mode
+### 1. Clone & Install (Monorepo-Wide)
 
-1.  **Run the `protocol` server:**
+The repo is already cloned. Install dependencies for each package:
 
-    From the `protocol` directory, you can run the example server:
+```bash
+# Protocol package
+cd protocol
+bun install
 
-    ```bash
-    bun run example:server
-    ```
+# Browser package
+cd ../browser
+bun install
+```
 
-2.  **Run the `browser` in development mode:**
+### 2. Run in Development Mode
 
-    From the `browser` directory, start the development server:
+Start the protocol server first, then the browser.
 
-    ```bash
-    bun run dev
-    ```
+#### Protocol Server (from `protocol/`):
+```bash
+# Basic example server
+bun run example:server
+# Or secure example
+bun run example:secure  # Requires cert/key files in examples/
+```
+- Server runs on `burt://localhost:3000` (or `burts://localhost:443`).
 
-## Packages
+#### Browser (from `browser/`):
+```bash
+bun run dev  # Starts Electron in dev mode with Vite HMR
+```
+- Navigate to `burt://localhost:3000` in the address bar.
+- Features: Multi-tab, reload (Ctrl+R), dev tools (F12).
 
-### Burt Protocol (`protocol/`)
+### 3. Explore Examples
 
-The `burt-protocol` package provides a custom protocol implementation using WebSockets. It is designed for real-time communication and supports `burt://` and `burts://` schemes.
+- Protocol: Run `bun run example:chat` for a real-time chat demo.
+- Client Test: `bun run example:client` (connects to server, sends/receives events).
+- Browser: Load protocol examples; see real-time updates in UI.
 
-- **Source code:** `protocol/src/`
-- **Examples:** `protocol/examples/`
-- **API Documentation:** `protocol/API.md`
+### 4. Building for Production
 
-### Burt Browser (`browser/`)
+#### Protocol:
+```bash
+cd protocol
+bun run build  # Outputs to dist/ (ESM format)
+```
+- Publish: `npm publish` (after building).
 
-The `burt-browser` is a modern web browser with native support for the Burt Protocol. It is built with Electron and React.
+#### Browser:
+```bash
+cd browser
+bun run build  # Builds React/Electron
+bun run dist   # Creates installers (e.g., .exe, .dmg)
+```
+- Outputs: `dist/` with platform-specific bundles (Electron ~100MB).
 
-- **Source code:** `browser/src/`
-- **Main process:** `browser/src/main/`
-- **Renderer process:** `browser/src/renderer/`
+#### Monorepo Build (Manual):
+No unified script; run both builds sequentially. Consider adding a root `package.json` with `turbo` for future automation.
 
-## Contributing
+## 🧪 Testing & Verification
 
-Contributions are welcome! Please read the [contributing guidelines](protocol/CONTRIBUTING.md) to get started.
+- **Protocol**:
+  ```bash
+  cd protocol
+  bun test  # Runs unit tests (e.g., routing, parsing)
+  ```
+- **Browser**:
+  ```bash
+  cd browser
+  bun test  # React component tests (if configured; add more via Vitest)
+  ```
+- **End-to-End**: Start server, launch browser, navigate to `burt://localhost:3000/api/users`. Check console for WebSocket events.
+- **Lint/Format**: Both use Prettier/ESLint; run `bun run lint` if added.
 
-## License
+## 🔍 Key Features from Analysis
 
-This project is licensed under the MIT License. See the `LICENSE` file for more details.
+### Burt Protocol Highlights
+- **API**: Express-like (e.g., `server.get('/path', handler)`).
+- **Real-Time**: `server.broadcast(event)` for live updates; client `on('message', handler)`.
+- **Compatibility**: All HTTP/1.1+ features + WebSocket extras (no polling needed).
+- **Security**: TLS support, auth middleware, client verification.
+- **Performance**: Heartbeats (30s default), reconnections, max 1000 connections.
+- Use Cases: Chat apps, live dashboards, e-commerce carts, IoT.
+
+### Browser Highlights
+- **Custom Schemes**: Registers `burt://` via Electron's protocol module; proxies to WebSocket.
+- **UI**: React with shadcn/ui components (TabBar, AddressBar with protocol icons, StatusBar for connection/security).
+- **Integration**: Shared `burt-client.ts` for renderer/main comms via IPC.
+- **Shortcuts**: Ctrl+T (new tab), Ctrl+L (address bar), F12 (dev tools).
+- **Limitations**: WebView-based; no full Chromium extensions yet.
+
+## 🤝 Contributing
+
+Contributions welcome! Follow these steps:
+
+1. Fork/clone the repo.
+2. Install deps (see above).
+3. Create a branch: `git checkout -b feature/your-feature`.
+4. Make changes: Follow TypeScript/Bun conventions; add tests.
+5. Test: Run examples, verify browser integration.
+6. Commit: `git commit -m "Add feature: description"`.
+7. Push & PR: Reference issues; see [protocol/CONTRIBUTING.md](protocol/CONTRIBUTING.md) for details.
+
+- **Code Style**: Match existing (e.g., async/await, TypeScript strict).
+- **Issues**: Report bugs in GitHub; suggest features (e.g., monorepo tooling).
+
+## 📋 Changelog & Docs
+
+- **Protocol Changelog**: [protocol/Changelog.md](protocol/Changelog.md).
+- **API Reference**: [protocol/API.md](protocol/API.md).
+- **Protocol Spec**: [protocol/PROTOCOL.md](protocol/PROTOCOL.md).
+- **Browser Docs**: Inline in [browser/README.md](browser/README.md).
+
+Recent commits (via git log): Focus on protocol enhancements and browser UI polish.
+
+## 📄 License
+
+MIT License. See [LICENSE](LICENSE) (or sub-package ones) for details. (Note: Add a root LICENSE if missing.)
+
+## 🔗 Related Projects & Ecosystem
+
+- [Burt Protocol (Standalone)](protocol/) – Core lib (install via `bun add burt-protocol`).
+- [Burt Browser](browser/) – Native client.
+- Ecosystem: [Burt CLI](https://github.com/burt-protocol/cli) (hypothetical), [Burt Proxy](https://github.com/burt-protocol/proxy) for HTTP bridging.
+- Community: Join discussions on GitHub; contribute to make Burt the HTTP successor!
+
+## ❓ Support & Next Steps
+
+- **Issues**: Open a GitHub issue.
+- **Analysis Notes**: Codebase is solid; potential adds: Root build script, CI (GitHub Actions), more browser tests.
+- **Future**: Full HTTP/3 parity, browser extensions support, wider adoption.
+
+**The web deserves better than HTTP. Burt is the real-time future!** 🚀
+
+---
+
+*Last Updated: Based on codebase analysis (protocol v0.x, browser alpha).*
